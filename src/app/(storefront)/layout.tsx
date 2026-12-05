@@ -11,7 +11,13 @@ export default async function StorefrontLayout({ children }: { children: React.R
     <div className="min-h-dvh bg-background">
       <StoreHeader authed={authed} />
       <main className={authed ? "pb-[112px] md:pb-0" : ""}>{children}</main>
-      <div className="hidden md:block"><StoreFooter /></div>
+      {authed ? (
+        <div className="hidden md:block">
+          <StoreFooter />
+        </div>
+      ) : (
+        <StoreFooter />
+      )}
       {authed ? <BottomNav authed /> : null}
     </div>
   );

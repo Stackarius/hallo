@@ -8,14 +8,14 @@ import {
   Inbox,
   MapPin,
   MessageSquare,
-  Phone,
   QrCode,
   ShieldCheck,
 } from "lucide-react";
 import { getServerSession } from "@/lib/auth";
 import { esimProducts, getCountriesWithEsims } from "@/lib/mock/catalogue";
 import { formatNgn } from "@/lib/currency";
-import { cn } from "@/lib/utils";
+import { WhyHallo } from "@/components/home/why-hallo";
+import { BigCta } from "@/components/home/big-cta";
 
 export const instant = false;
 
@@ -25,14 +25,6 @@ function flagFor(code: string) {
   if (!/^[A-Za-z]{2}$/.test(code)) return "🌐";
   return code.toUpperCase().replace(/./g, (c) => String.fromCodePoint(127397 + c.charCodeAt(0)));
 }
-
-const qrPattern = [
-  1, 1, 1, 0, 1,
-  1, 0, 1, 0, 1,
-  1, 1, 1, 0, 0,
-  0, 0, 0, 1, 1,
-  1, 0, 1, 1, 0,
-];
 
 export default async function HomePage() {
   const session = await getServerSession();
@@ -56,7 +48,7 @@ export default async function HomePage() {
       <section className="relative overflow-hidden border-b border-border">
         <div className="landing-dots absolute inset-0 opacity-60" aria-hidden="true" />
         <div
-          className="absolute -top-32 left-1/2 h-[26rem] w-[46rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(11,122,92,0.16),transparent)] blur-2xl"
+          className="absolute -top-32 left-1/2 h-[48rem] w-[76rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side, rgba(90, 90, 210, .7),transparent)] blur-2xl"
           aria-hidden="true"
         />
         <div className="container-page relative pb-10 pt-12 sm:pb-16 sm:pt-20">
@@ -76,7 +68,7 @@ export default async function HomePage() {
             <div className="mt-7 flex flex-col justify-center gap-2.5 sm:flex-row">
               <Link
                 href="/esims"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#0D1512] px-6 text-[14px] font-semibold text-white shadow-[0_12px_28px_rgba(13,21,18,0.18)] transition-transform active:scale-[0.98]"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[linear-gradient(135deg,#3B82F6_0%,#1D4ED8_100%)] px-6 text-[14px] font-semibold text-white shadow-[0_12px_28px_rgba(37,99,235,0.28)] transition-transform active:scale-[0.98]"
               >
                 Browse eSIMs
                 <ArrowRight className="h-4 w-4" />
@@ -92,7 +84,7 @@ export default async function HomePage() {
 
           <div className="relative mx-auto mt-10 h-[300px] w-full max-w-4xl sm:mt-14 sm:h-[420px]">
             <div className="absolute left-1/2 top-1/2 h-[250px] w-[250px] -translate-x-1/2 -translate-y-1/2 sm:h-[350px] sm:w-[350px]">
-              <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_35%_28%,#9BF3D0_0%,#3ED3A3_24%,#0B7A5C_56%,#08251D_84%)] shadow-[0_30px_90px_rgba(11,122,92,0.35)]" />
+              <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_35%_28%,#BFDBFE_0%,#60A5FA_24%,#2563EB_56%,#172554_84%)] shadow-[0_30px_90px_rgba(37,99,235,0.4)]" />
               <div className="absolute inset-0 rounded-full bg-[conic-gradient(from_210deg_at_50%_50%,transparent_0deg,rgba(255,255,255,0.3)_45deg,transparent_105deg,rgba(255,255,255,0.08)_180deg,transparent_245deg,rgba(255,255,255,0.22)_305deg,transparent_360deg)] mix-blend-screen" />
               <div className="absolute inset-[11%] rounded-full border border-white/20" />
               <div className="absolute inset-[23%] rounded-full border border-white/15" />
@@ -202,7 +194,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="container-page py-10 sm:py-14">
+      <section id="popular" className="container-page scroll-mt-24 py-10 sm:py-14">
         <div className="flex items-end justify-between gap-4">
           <div>
             <span className="inline-flex rounded-lg bg-accent-soft px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">
@@ -260,139 +252,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-y border-border bg-white/60">
-        <div className="container-page py-10 sm:py-16">
-          <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
-            <div>
-              <span className="inline-flex rounded-lg bg-accent-soft px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">
-                Built for real trips
-              </span>
-              <h2 className="mt-3 text-balance text-[1.7rem] font-semibold tracking-[-0.04em] text-foreground sm:text-[2.35rem]">
-                Smarter tools for modern travel.
-              </h2>
-            </div>
-            <p className="max-w-md text-[14px] leading-7 text-muted-foreground lg:justify-self-end">
-              One account for data, calls, and verification codes. No physical SIM, no contract,
-              no guessing what you paid.
-            </p>
-          </div>
+      <WhyHallo />
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent">
-                  <QrCode className="h-4 w-4" />
-                </span>
-                <p className="text-[13.5px] font-semibold text-foreground">Land with data ready</p>
-              </div>
-              <p className="mt-2 text-[12px] leading-5 text-muted-foreground">
-                Your eSIM QR appears in your account as soon as fulfilment completes. Install before
-                you fly.
-              </p>
-              <div className="mt-4 rounded-2xl border border-border bg-muted/50 p-3">
-                <div className="rounded-xl bg-surface p-3 shadow-[0_1px_2px_rgba(13,21,18,0.06)]">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-semibold uppercase tracking-[0.08em] text-subtle">
-                      eSIM ready
-                    </span>
-                    <span className="rounded-md bg-accent-soft px-1.5 py-0.5 text-[8px] font-semibold text-accent">
-                      Active
-                    </span>
-                  </div>
-                  <div className="mt-3 flex items-center gap-3">
-                    <div className="grid w-14 grid-cols-5 gap-0.5">
-                      {qrPattern.map((cell, index) => (
-                        <span
-                          key={index}
-                          className={cn(
-                            "aspect-square rounded-[1px]",
-                            cell ? "bg-[#0D1512]" : "bg-transparent",
-                          )}
-                        />
-                      ))}
-                    </div>
-                    <div>
-                      <p className="text-[12px] font-semibold text-foreground">United States</p>
-                      <p className="text-[10px] text-muted-foreground">5 GB · 30 days</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent">
-                  <Inbox className="h-4 w-4" />
-                </span>
-                <p className="text-[13.5px] font-semibold text-foreground">Keep every code private</p>
-              </div>
-              <p className="mt-2 text-[12px] leading-5 text-muted-foreground">
-                Service-specific SMS activations and rental numbers deliver messages to your own
-                inbox.
-              </p>
-              <div className="mt-4 rounded-2xl border border-border bg-muted/50 p-3">
-                <div className="rounded-xl bg-surface p-3 shadow-[0_1px_2px_rgba(13,21,18,0.06)]">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-semibold uppercase tracking-[0.08em] text-subtle">
-                      Inbox
-                    </span>
-                    <span className="text-[8.5px] font-semibold text-accent">2 new</span>
-                  </div>
-                  <div className="mt-2 space-y-1.5">
-                    <div className="rounded-lg bg-muted px-2.5 py-2">
-                      <p className="text-[8.5px] text-muted-foreground">WhatsApp</p>
-                      <p className="mt-0.5 text-[10px] font-semibold text-foreground">Your code is 482 913</p>
-                    </div>
-                    <div className="rounded-lg bg-muted px-2.5 py-2">
-                      <p className="text-[8.5px] text-muted-foreground">Telegram</p>
-                      <p className="mt-0.5 text-[10px] font-semibold text-foreground">Your code is 771 204</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent">
-                  <ShieldCheck className="h-4 w-4" />
-                </span>
-                <p className="text-[13.5px] font-semibold text-foreground">Pay in Naira, not surprises</p>
-              </div>
-              <p className="mt-2 text-[12px] leading-5 text-muted-foreground">
-                See the Naira price before checkout. Clear validity, no roaming bills, no hidden
-                fees.
-              </p>
-              <div className="mt-4 rounded-2xl border border-border bg-muted/50 p-3">
-                <div className="rounded-xl bg-surface p-3 shadow-[0_1px_2px_rgba(13,21,18,0.06)]">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-semibold uppercase tracking-[0.08em] text-subtle">
-                      Order total
-                    </span>
-                    <span className="rounded-md bg-accent-soft px-1.5 py-0.5 text-[8px] font-semibold text-accent">
-                      NGN
-                    </span>
-                  </div>
-                  <p className="mt-2 text-[20px] font-semibold tracking-[-0.03em] text-foreground">
-                    {formatNgn(esimProducts[0].priceUsdMinor)}
-                  </p>
-                  <div className="mt-2 flex items-center justify-between text-[9.5px]">
-                    <span className="text-muted-foreground">Data plan</span>
-                    <span className="font-semibold text-foreground">5 GB</span>
-                  </div>
-                  <div className="mt-1 flex items-center justify-between text-[9.5px]">
-                    <span className="text-muted-foreground">Validity</span>
-                    <span className="font-semibold text-foreground">30 days</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="container-page py-10 sm:py-16">
+      <section id="how-it-works" className="container-page scroll-mt-24 py-10 sm:py-16">
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex rounded-lg bg-accent-soft px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">
             How it works
@@ -454,7 +316,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-y border-border bg-white/60">
+      <section id="coverage" className="scroll-mt-24 border-y border-border bg-white/60">
         <div className="container-page py-10 sm:py-14">
           <div className="flex items-end justify-between gap-4">
             <div>
@@ -501,46 +363,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="container-page pt-10 sm:pt-14">
-        <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(140deg,#0D2A21_0%,#0B1D18_58%,#123A2C_100%)] px-6 py-10 text-center text-white shadow-[0_24px_60px_rgba(13,21,18,0.22)] sm:px-10 sm:py-12">
-          <div
-            className="absolute -left-16 -top-20 h-56 w-56 rounded-full bg-[radial-gradient(closest-side,rgba(62,211,163,0.28),transparent)] blur-2xl"
-            aria-hidden="true"
-          />
-          <div
-            className="absolute -bottom-24 -right-10 h-64 w-64 rounded-full bg-[radial-gradient(closest-side,rgba(111,231,188,0.18),transparent)] blur-2xl"
-            aria-hidden="true"
-          />
-          <div className="relative mx-auto max-w-xl">
-            <span className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/10 px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-white/70">
-              <Phone className="h-3.5 w-3.5 text-[#6FE7BC]" />
-              Ready before you land
-            </span>
-            <h2 className="mt-4 text-balance text-[1.8rem] font-semibold tracking-[-0.04em] sm:text-[2.5rem]">
-              Get connected before your next trip.
-            </h2>
-            <p className="mx-auto mt-3 max-w-md text-[13.5px] leading-6 text-white/65">
-              Browse an eSIM for your destination or pick a virtual number for the service you need.
-              Your details stay in one account.
-            </p>
-            <div className="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row">
-              <Link
-                href="/esims"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-white px-5 text-[13px] font-semibold text-[#0D1512] transition-transform active:scale-[0.98]"
-              >
-                Browse eSIMs
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/numbers"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/5 px-5 text-[13px] font-semibold text-white transition-colors hover:bg-white/10 active:scale-[0.98]"
-              >
-                Explore numbers
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <BigCta />
     </div>
   );
 }
