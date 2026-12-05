@@ -87,7 +87,7 @@ function CallCard({ call, now }: { call: InboxCall; now: number | null }) {
     <article className="flex items-center gap-3 rounded-[18px] border border-border bg-surface p-4">
       <span
         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-          missed ? "bg-[#2A1714] text-danger" : "bg-accent-soft text-accent"
+          missed ? "bg-danger-soft text-danger" : "bg-accent-soft text-accent"
         }`}
       >
         {missed ? <PhoneMissed className="h-4 w-4" /> : <PhoneIncoming className="h-4 w-4" />}
@@ -182,11 +182,11 @@ export function InboxFeed({ initialData }: { initialData: InboxData }) {
             type="button"
             onClick={() => setTab(t.id)}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[12px] font-semibold transition-colors ${
-              tab === t.id ? "bg-accent text-[#04120D]" : "text-muted-foreground hover:text-foreground"
+              tab === t.id ? "bg-accent text-white" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {t.label}
-            <span className={tab === t.id ? "text-[#04120D]/70" : "text-subtle"}>{t.count}</span>
+            <span className={tab === t.id ? "text-white/70" : "text-subtle"}>{t.count}</span>
           </button>
         ))}
       </div>

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
-    <div className="min-h-dvh bg-background px-4 py-16 flex items-center justify-center">
+    <div className="landing-light min-h-dvh bg-background px-4 py-16 flex items-center justify-center">
       <div className="card-surface max-w-md w-full p-8 text-center">
         <p className="section-kicker">404</p>
         <h1 className="mt-3 text-xl font-semibold tracking-[-0.02em] text-foreground">Page not found</h1>

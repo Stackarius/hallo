@@ -21,12 +21,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (role !== "admin") redirect("/account");
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="landing-light min-h-dvh bg-background">
       <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <Link href="/admin" className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-accent text-sm font-semibold text-[#04120D]">H</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-accent text-sm font-semibold text-white">H</span>
               <span className="text-[15px] font-semibold tracking-[-0.02em] text-foreground">{APP_NAME}</span>
             </Link>
             <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">Admin</span>

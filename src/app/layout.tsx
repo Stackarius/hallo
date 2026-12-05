@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description: APP_DESCRIPTION,
   applicationName: APP_NAME,
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: APP_NAME },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: APP_NAME },
   formatDetection: { telephone: false },
   icons: {
     icon: [{ url: "/icons/icon-192.png" }],
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0A0F0E",
+  themeColor: "#F7F9FC",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

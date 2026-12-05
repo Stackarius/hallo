@@ -6,7 +6,7 @@ export const metadata = { title: "Offline" };
 
 export default function OfflinePage() {
   return (
-    <div className="min-h-dvh bg-background px-4 py-16 flex items-center justify-center">
+    <div className="landing-light min-h-dvh bg-background px-4 py-16 flex items-center justify-center">
       <div className="card-surface max-w-md w-full p-8 text-center">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground"><WifiOff className="h-6 w-6" /></div>
         <h1 className="mt-5 text-xl font-semibold tracking-[-0.02em] text-foreground">You?re offline</h1>

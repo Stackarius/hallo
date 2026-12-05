@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import { getServerSession } from "@/lib/auth";
 import { formatNgn } from "@/lib/currency";
-import { Badge } from "@/components/ui/badge";
 
 type Asset = { label: string; value: string; icon: LucideIcon; href: string; tint: string };
 
@@ -25,16 +24,16 @@ const wallet = { balanceMinor: 0 };
 
 const assets: Asset[] = [
   { label: "eSIMs", value: "0", icon: Globe, href: "/account/esims", tint: "bg-accent-soft text-accent" },
-  { label: "Inbox", value: "0", icon: MessageSquare, href: "/account/numbers", tint: "bg-[#1C2340] text-[#8AA0FF]" },
-  { label: "Orders", value: "0", icon: Receipt, href: "/account/orders", tint: "bg-[#2A2114] text-warning" },
-  { label: "Gift cards", value: "0", icon: Gift, href: "/esims", tint: "bg-[#2A161C] text-[#F0A8B8]" },
+  { label: "Inbox", value: "0", icon: MessageSquare, href: "/account/numbers", tint: "bg-accent-soft text-accent" },
+  { label: "Orders", value: "0", icon: Receipt, href: "/account/orders", tint: "bg-warning-soft text-warning" },
+  { label: "Gift cards", value: "0", icon: Gift, href: "/esims", tint: "bg-danger-soft text-danger" },
 ];
 
 const quickActions: Asset[] = [
-  { label: "Buy eSIM", value: "", icon: Globe, href: "/esims", tint: "bg-accent text-[#04120D]" },
-  { label: "Get number", value: "", icon: Phone, href: "/numbers", tint: "bg-white/10 text-foreground" },
-  { label: "Redeem", value: "", icon: ScanLine, href: "/account/support", tint: "bg-white/10 text-foreground" },
-  { label: "Support", value: "", icon: LifeBuoy, href: "/account/support", tint: "bg-white/10 text-foreground" },
+  { label: "Buy eSIM", value: "", icon: Globe, href: "/esims", tint: "bg-accent text-white" },
+  { label: "Get number", value: "", icon: Phone, href: "/numbers", tint: "bg-muted text-foreground" },
+  { label: "Redeem", value: "", icon: ScanLine, href: "/account/support", tint: "bg-muted text-foreground" },
+  { label: "Support", value: "", icon: LifeBuoy, href: "/account/support", tint: "bg-muted text-foreground" },
 ];
 
 export default async function AccountOverviewPage() {
@@ -58,25 +57,31 @@ export default async function AccountOverviewPage() {
         </Link>
       </div>
 
-      <section className="relative overflow-hidden rounded-[26px] border border-accent-line bg-[linear-gradient(135deg,#0F2A23_0%,#0C1A16_52%,#123128_100%)] p-5 shadow-[0_12px_34px_rgba(0,0,0,0.4)]">
-        <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-2 text-[12px] font-medium text-[#7FA096]">
-            <Wallet className="h-4 w-4 text-accent" />
+      <section className="relative overflow-hidden rounded-[26px] border border-[#C7D6F8] bg-[linear-gradient(135deg,#3B82F6_0%,#1D4ED8_56%,#172554_100%)] p-5 text-white shadow-[0_16px_40px_rgba(37,99,235,0.28)]">
+        <div
+          className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-[radial-gradient(closest-side,rgba(255,107,74,0.45),transparent)] blur-xl"
+          aria-hidden="true"
+        />
+        <div className="relative flex items-center justify-between">
+          <span className="inline-flex items-center gap-2 text-[12px] font-medium text-white/75">
+            <Wallet className="h-4 w-4 text-white/80" />
             Available balance
           </span>
-          <Badge variant="accent">NGN</Badge>
+          <span className="inline-flex items-center rounded-full border border-white/20 bg-white/15 px-2.5 py-1 text-[11px] font-medium text-white">
+            NGN
+          </span>
         </div>
 
-        <p className="mt-3 text-[2.5rem] font-semibold leading-none tracking-[-0.045em] text-foreground">
+        <p className="relative mt-3 text-[2.5rem] font-semibold leading-none tracking-[-0.045em] text-white">
           {formatNgn(wallet.balanceMinor)}
         </p>
 
-        <div className="mt-5 flex items-center gap-2">
+        <div className="relative mt-5 flex items-center gap-2">
           <button
             type="button"
             aria-disabled="true"
             title="Top-up is coming soon"
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-[14px] bg-accent px-4 py-3 text-[13px] font-semibold text-[#04120D] opacity-90 transition-opacity hover:opacity-100"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-[14px] bg-white px-4 py-3 text-[13px] font-semibold text-[#1D4ED8] opacity-90 transition-opacity hover:opacity-100"
           >
             <Plus className="h-4 w-4" strokeWidth={2.4} />
             Add funds
@@ -86,7 +91,7 @@ export default async function AccountOverviewPage() {
             aria-disabled="true"
             title="Redeem is coming soon"
             aria-label="Redeem code"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-[14px] border border-white/10 bg-white/5 text-foreground transition-colors hover:bg-white/10"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-[14px] border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
           >
             <Ticket className="h-[18px] w-[18px]" />
           </button>

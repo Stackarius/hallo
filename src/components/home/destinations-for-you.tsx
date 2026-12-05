@@ -54,7 +54,7 @@ export function DestinationsForYou({ countries, products }: { countries: Country
                 <p className="truncate text-[13px] font-semibold text-foreground">{c.name}</p>
                 <p className="mt-0.5 whitespace-nowrap text-[11px] text-muted-foreground">From {formatNgn(c.fromMinor)}</p>
               </div>
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent transition-colors group-hover:bg-accent group-hover:text-[#04120D]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent transition-colors group-hover:bg-accent group-hover:text-white">
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </span>
             </div>

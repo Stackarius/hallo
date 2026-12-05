@@ -22,11 +22,11 @@ export default async function AccountLayout({ children }: { children: React.Reac
   if (!session?.user) redirect("/login");
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="landing-light min-h-dvh bg-background">
       <header className="sticky top-0 z-40 border-b border-border/80 bg-background/92 backdrop-blur-md safe-top">
         <div className="container-page flex h-16 items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-accent text-sm font-semibold text-[#04120D]">H</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-accent text-sm font-semibold text-white">H</span>
             <span className="text-[15px] font-semibold tracking-[-0.02em] text-foreground">{APP_NAME}</span>
           </Link>
           <div className="flex items-center gap-3">
