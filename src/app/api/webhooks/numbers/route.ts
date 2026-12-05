@@ -1,24 +1,19 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { eq, or } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { env, hasDatabase } from "@/lib/env/server";
-import { callEvents, inboundMessages, numberRentals, webhookEvents } from "../../../../../drizzle/schema";
-
-const OTP_PATTERN = /\b(\d{4,8})\b/;
+import { verifyWebhookSignature } from "@/lib/security/webhook";
+import {
+  callEvents,
+  inboundMessages,
+  numberActivations,
+  numberRentals,
+  webhookEvents,
+} from "../../../../../drizzle/schema";
+import { extractOtp, mapActivationStatus } from "@/modules/numbers/status";
 
 function asString(value: unknown) {
   return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
-}
-
-function verifySignature(raw: string, header: string | null) {
-  if (!env.NUMBER_WEBHOOK_SECRET) return env.NODE_ENV !== "production";
-  if (!header) return false;
-  const provided = header.replace(/^sha256=/, "").trim();
-  const expected = createHmac("sha256", env.NUMBER_WEBHOOK_SECRET).update(raw).digest("hex");
-  const a = Buffer.from(provided);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 function toDate(value: unknown) {
@@ -35,12 +30,15 @@ export async function POST(request: Request) {
   }
 
   const raw = await request.text();
-  const signatureValid = verifySignature(
-    raw,
-    request.headers.get("x-hallo-signature") ?? request.headers.get("x-webhook-signature"),
-  );
-  if (!signatureValid) {
+  const header =
+    request.headers.get("x-hallo-signature") ?? request.headers.get("x-webhook-signature");
+  const signatureValid = verifyWebhookSignature({ raw, header, secret: env.NUMBER_WEBHOOK_SECRET });
+
+  if (env.NUMBER_WEBHOOK_SECRET && !signatureValid) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+  }
+  if (!env.NUMBER_WEBHOOK_SECRET && env.NODE_ENV === "production") {
+    return NextResponse.json({ error: "Webhook secret is not configured" }, { status: 503 });
   }
 
   let payload: Record<string, unknown>;
@@ -57,7 +55,7 @@ export async function POST(request: Request) {
   const [record] = await db
     .insert(webhookEvents)
     .values({
-      provider: "number_provider",
+      provider: asString(payload.provider) ?? "number_provider",
       eventType: type || "unknown",
       externalId: externalId ?? null,
       signatureValid,
@@ -72,44 +70,76 @@ export async function POST(request: Request) {
   }
 
   try {
-    const to = asString(payload.to) ?? asString(payload.recipient) ?? asString(payload.callee);
+    const providerActivationId =
+      asString(payload.activationId) ?? asString(payload.providerActivationId) ?? asString(payload.reference);
+    const to = asString(payload.to) ?? asString(payload.recipient) ?? asString(payload.callee) ?? asString(payload.phoneNumber);
     const from = asString(payload.from) ?? asString(payload.sender) ?? asString(payload.caller);
 
-    let rental: typeof numberRentals.$inferSelect | undefined;
-    if (to) {
-      [rental] = await db
-        .select()
-        .from(numberRentals)
-        .where(eq(numberRentals.phoneNumber, to))
-        .limit(1);
-    }
+    const [activation] = providerActivationId
+      ? await db
+          .select()
+          .from(numberActivations)
+          .where(eq(numberActivations.providerActivationId, providerActivationId))
+          .limit(1)
+      : to
+        ? await db
+            .select()
+            .from(numberActivations)
+            .where(eq(numberActivations.phoneNumber, to))
+            .limit(1)
+        : [];
 
-    const rentalId = rental?.id ?? null;
-    const userId = rental?.userId ?? null;
+    const [rental] = to
+      ? await db
+          .select()
+          .from(numberRentals)
+          .where(or(eq(numberRentals.phoneNumber, to), eq(numberRentals.providerRentalId, providerActivationId ?? "")))
+          .limit(1)
+      : [];
 
     const isSms = type.includes("sms") || type.includes("message");
     const isCall = type.includes("call") || type.includes("voice");
+    const isActivationStatus = type.includes("activation");
+    const otp = isSms
+      ? extractOtp(asString(payload.body) ?? asString(payload.text) ?? asString(payload.message) ?? "")
+      : null;
 
     if (isSms) {
       const body = asString(payload.body) ?? asString(payload.text) ?? asString(payload.message) ?? "";
-      const otp = body.match(OTP_PATTERN)?.[1] ?? null;
-      await db.insert(inboundMessages).values({
-        numberRentalId: rentalId,
-        userId,
-        providerMessageId: externalId ?? null,
-        channel: "sms",
-        sender: from ?? "Unknown",
-        recipient: to ?? "",
-        body,
-        otpCode: otp,
-        status: "received",
-        receivedAt: toDate(payload.receivedAt ?? payload.timestamp),
-        metadata: payload,
-      });
+      await db
+        .insert(inboundMessages)
+        .values({
+          numberActivationId: activation?.id ?? null,
+          numberRentalId: rental?.id ?? null,
+          userId: activation?.userId ?? rental?.userId ?? null,
+          providerId: activation?.providerId ?? rental?.providerId ?? null,
+          providerMessageId: externalId ?? null,
+          channel: "sms",
+          sender: from ?? "Unknown",
+          recipient: to ?? activation?.phoneNumber ?? rental?.phoneNumber ?? "",
+          body,
+          otpCode: otp,
+          status: "received",
+          receivedAt: toDate(payload.receivedAt ?? payload.timestamp),
+          metadata: payload,
+        })
+        .onConflictDoNothing({ target: [inboundMessages.providerId, inboundMessages.providerMessageId] });
+
+      if (activation) {
+        await db
+          .update(numberActivations)
+          .set({
+            otpCode: otp ?? activation.otpCode,
+            status: activation.status === "pending" ? "active" : activation.status,
+            lastCheckedAt: new Date(),
+          })
+          .where(eq(numberActivations.id, activation.id));
+      }
     } else if (isCall) {
       await db.insert(callEvents).values({
-        numberRentalId: rentalId,
-        userId,
+        numberRentalId: rental?.id ?? null,
+        userId: rental?.userId ?? activation?.userId ?? null,
+        providerId: rental?.providerId ?? activation?.providerId ?? null,
         providerCallId: externalId ?? null,
         direction: asString(payload.direction) ?? "inbound",
         caller: from ?? null,
@@ -122,12 +152,24 @@ export async function POST(request: Request) {
       });
     }
 
+    if (activation && (isActivationStatus || !isSms)) {
+      await db
+        .update(numberActivations)
+        .set({
+          status: mapActivationStatus(asString(payload.status) ?? activation.status),
+          expiresAt: payload.expiresAt ? toDate(payload.expiresAt) : activation.expiresAt,
+          lastCheckedAt: new Date(),
+        })
+        .where(eq(numberActivations.id, activation.id));
+    }
+
+    const processed = Boolean(isSms || isCall || isActivationStatus);
     await db
       .update(webhookEvents)
-      .set({ status: isSms || isCall ? "processed" : "ignored", processedAt: new Date() })
+      .set({ status: processed ? "processed" : "ignored", processedAt: new Date() })
       .where(eq(webhookEvents.id, record.id));
 
-    return NextResponse.json({ ok: true, processed: isSms || isCall });
+    return NextResponse.json({ ok: true, processed });
   } catch (error) {
     await db
       .update(webhookEvents)

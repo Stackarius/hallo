@@ -17,6 +17,10 @@ const serverSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   ADMIN_EMAILS: z.preprocess(emptyToUndefined, z.string().optional()),
   NUMBER_WEBHOOK_SECRET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  NUMBER_PROVIDER: z.enum(["sandbox", "not_configured", "live"]).optional(),
+  NUMBER_PROVIDER_BASE_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
+  NUMBER_PROVIDER_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  PAYMENTS_MODE: z.enum(["sandbox", "bachs", "disabled"]).optional(),
 });
 
 const clientSchema = z.object({

@@ -5,7 +5,7 @@ import { relations } from "drizzle-orm";
 
 export const userRoleEnum = pgEnum("user_role", ["customer", "admin"]);
 export const orderStatusEnum = pgEnum("order_status", [
-  "draft", "pending_payment", "paid", "processing", "fulfilled", "failed", "cancelled", "refunded", "partially_refunded",
+  "draft", "pending_payment", "paid", "processing", "provisioning", "active", "completed", "fulfilled", "failed", "cancelled", "expired", "refunded", "partially_refunded",
 ]);
 export const paymentStatusEnum = pgEnum("payment_status", [
   "pending", "authorized", "paid", "failed", "refunded", "partially_refunded", "cancelled",
@@ -102,9 +102,53 @@ export const providerProducts = pgTable("provider_products", {
   index("provider_products_kind_country_idx").on(t.kind, t.countryCode),
 ]);
 
+export const numberServices = pgTable("number_services", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  key: text("key").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description"),
+  icon: text("icon"),
+  isActive: boolean("is_active").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+}, (t) => [index("number_services_active_idx").on(t.isActive, t.sortOrder)]);
+
+export const providerServiceMappings = pgTable("provider_service_mappings", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  providerId: uuid("provider_id").notNull().references(() => providerAccounts.id, { onDelete: "cascade" }),
+  serviceId: uuid("service_id").notNull().references(() => numberServices.id, { onDelete: "cascade" }),
+  externalServiceId: text("external_service_id").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+  metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+}, (t) => [
+  uniqueIndex("provider_service_mappings_provider_service_idx").on(t.providerId, t.serviceId),
+  uniqueIndex("provider_service_mappings_provider_external_idx").on(t.providerId, t.externalServiceId),
+]);
+
+export const providerCountryAvailability = pgTable("provider_country_availability", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  providerId: uuid("provider_id").notNull().references(() => providerAccounts.id, { onDelete: "cascade" }),
+  countryCode: text("country_code").notNull(),
+  countryName: text("country_name").notNull(),
+  dialCode: text("dial_code"),
+  capabilities: jsonb("capabilities").$type<string[]>().notNull().default([]),
+  isActive: boolean("is_active").notNull().default(true),
+  metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+}, (t) => [
+  uniqueIndex("provider_country_availability_provider_country_idx").on(t.providerId, t.countryCode),
+  index("provider_country_availability_country_idx").on(t.countryCode, t.isActive),
+]);
+
 export const productOffers = pgTable("product_offers", {
   id: uuid("id").primaryKey().defaultRandom(),
   providerProductId: uuid("provider_product_id").notNull().references(() => providerProducts.id, { onDelete: "cascade" }),
+  serviceId: uuid("service_id").references(() => numberServices.id, { onDelete: "set null" }),
   slug: text("slug").notNull().unique(),
   title: text("title").notNull(),
   subtitle: text("subtitle"),
@@ -117,12 +161,18 @@ export const productOffers = pgTable("product_offers", {
   smsCount: integer("sms_count"),
   numberType: numberTypeEnum("number_type"),
   rentalMode: rentalModeEnum("rental_mode"),
+  rentalDays: integer("rental_days"),
+  activationTtlMinutes: integer("activation_ttl_minutes"),
+  capabilities: jsonb("capabilities").$type<string[]>().notNull().default([]),
   isActive: boolean("is_active").notNull().default(false),
   displayOrder: integer("display_order").notNull().default(0),
   metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
-}, (t) => [index("product_offers_kind_active_idx").on(t.kind, t.isActive)]);
+}, (t) => [
+  index("product_offers_kind_active_idx").on(t.kind, t.isActive),
+  index("product_offers_service_idx").on(t.serviceId),
+]);
 
 export const priceQuotes = pgTable("price_quotes", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -152,6 +202,7 @@ export const orders = pgTable("orders", {
   totalMinor: integer("total_minor").notNull().default(0),
   paymentStatus: paymentStatusEnum("payment_status").notNull().default("pending"),
   fulfilmentStatus: fulfilmentStatusEnum("fulfilment_status").notNull().default("not_started"),
+  idempotencyKey: text("idempotency_key").unique(),
   notes: text("notes"),
   metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -177,6 +228,20 @@ export const orderItems = pgTable("order_items", {
   metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("order_items_order_idx").on(t.orderId)]);
+
+export const orderFulfilmentEvents = pgTable("order_fulfilment_events", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+  orderItemId: uuid("order_item_id").references(() => orderItems.id, { onDelete: "set null" }),
+  type: text("type").notNull(),
+  status: text("status"),
+  message: text("message"),
+  payload: jsonb("payload").$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("order_fulfilment_events_order_idx").on(t.orderId),
+  index("order_fulfilment_events_item_idx").on(t.orderItemId),
+]);
 
 export const payments = pgTable("payments", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -227,17 +292,25 @@ export const numberRentals = pgTable("number_rentals", {
   orderItemId: uuid("order_item_id").references(() => orderItems.id, { onDelete: "set null" }),
   userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
   providerId: uuid("provider_id").references(() => providerAccounts.id, { onDelete: "set null" }),
+  providerRentalId: text("provider_rental_id"),
+  idempotencyKey: text("idempotency_key").unique(),
   phoneNumber: text("phone_number"),
   countryCode: text("country_code"),
   numberType: numberTypeEnum("number_type").notNull(),
   rentalMode: rentalModeEnum("rental_mode").notNull(),
+  capabilities: jsonb("capabilities").$type<string[]>().notNull().default([]),
   status: text("status").notNull().default("pending"),
   startsAt: timestamp("starts_at", { withTimezone: true }),
   endsAt: timestamp("ends_at", { withTimezone: true }),
+  renewalCount: integer("renewal_count").notNull().default(0),
   metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
-}, (t) => [index("number_rentals_user_idx").on(t.userId), index("number_rentals_phone_idx").on(t.phoneNumber)]);
+}, (t) => [
+  index("number_rentals_user_idx").on(t.userId),
+  index("number_rentals_phone_idx").on(t.phoneNumber),
+  index("number_rentals_status_ends_idx").on(t.status, t.endsAt),
+]);
 
 export const numberSubscriptions = pgTable("number_subscriptions", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -251,9 +324,39 @@ export const numberSubscriptions = pgTable("number_subscriptions", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 }, (t) => [index("number_subscriptions_user_idx").on(t.userId), index("number_subscriptions_renewal_idx").on(t.nextRenewalAt)]);
 
+export const numberActivations = pgTable("number_activations", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  orderItemId: uuid("order_item_id").references(() => orderItems.id, { onDelete: "set null" }),
+  userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+  providerId: uuid("provider_id").references(() => providerAccounts.id, { onDelete: "set null" }),
+  serviceId: uuid("service_id").references(() => numberServices.id, { onDelete: "set null" }),
+  offerId: uuid("offer_id").references(() => productOffers.id, { onDelete: "set null" }),
+  serviceKey: text("service_key").notNull(),
+  serviceName: text("service_name"),
+  countryCode: text("country_code").notNull(),
+  phoneNumber: text("phone_number"),
+  providerActivationId: text("provider_activation_id"),
+  status: text("status").notNull().default("pending"),
+  idempotencyKey: text("idempotency_key").unique(),
+  otpCode: text("otp_code"),
+  requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
+  activatedAt: timestamp("activated_at", { withTimezone: true }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+  lastCheckedAt: timestamp("last_checked_at", { withTimezone: true }),
+  metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+}, (t) => [
+  index("number_activations_user_idx").on(t.userId),
+  index("number_activations_status_expires_idx").on(t.status, t.expiresAt),
+  uniqueIndex("number_activations_provider_ref_idx").on(t.providerId, t.providerActivationId),
+]);
+
 export const inboundMessages = pgTable("inbound_messages", {
   id: uuid("id").primaryKey().defaultRandom(),
   numberRentalId: uuid("number_rental_id").references(() => numberRentals.id, { onDelete: "set null" }),
+  numberActivationId: uuid("number_activation_id").references(() => numberActivations.id, { onDelete: "set null" }),
   userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
   providerId: uuid("provider_id").references(() => providerAccounts.id, { onDelete: "set null" }),
   providerMessageId: text("provider_message_id"),
@@ -269,7 +372,9 @@ export const inboundMessages = pgTable("inbound_messages", {
 }, (t) => [
   index("inbound_messages_user_idx").on(t.userId),
   index("inbound_messages_rental_idx").on(t.numberRentalId),
+  index("inbound_messages_activation_idx").on(t.numberActivationId),
   index("inbound_messages_received_idx").on(t.receivedAt),
+  uniqueIndex("inbound_messages_provider_msg_idx").on(t.providerId, t.providerMessageId),
 ]);
 
 export const callEvents = pgTable("call_events", {
@@ -377,4 +482,15 @@ export const usersRelations = relations(users, ({ many }) => ({
   sessions: many(sessions),
   accounts: many(accounts),
   orders: many(orders),
+}));
+
+export const numberActivationsRelations = relations(numberActivations, ({ one, many }) => ({
+  user: one(users, { fields: [numberActivations.userId], references: [users.id] }),
+  orderItem: one(orderItems, { fields: [numberActivations.orderItemId], references: [orderItems.id] }),
+  messages: many(inboundMessages),
+}));
+
+export const inboundMessagesRelations = relations(inboundMessages, ({ one }) => ({
+  activation: one(numberActivations, { fields: [inboundMessages.numberActivationId], references: [numberActivations.id] }),
+  rental: one(numberRentals, { fields: [inboundMessages.numberRentalId], references: [numberRentals.id] }),
 }));

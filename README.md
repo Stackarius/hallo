@@ -5,6 +5,7 @@ Mobile-first digital connectivity marketplace foundation for Nigerian customers.
 ## What this is
 
 A foundation for selling:
+
 - International eSIM packages (data-only and voice/SMS/data where supported)
 - Virtual phone numbers (temporary SMS, dedicated, voice/SMS-capable depending on provider)
 
@@ -13,17 +14,22 @@ The platform is designed as a third-party provider aggregator. It does **not** o
 ## Current status (foundation phase)
 
 Implemented:
+
 - Mobile-first PWA storefront (home, eSIM discovery/catalogue/detail, virtual numbers, search)
 - Auth flows (register/login) with Better Auth (email/password)
-- Protected customer account area (dashboard, orders, order detail, eSIM/number placeholders, settings, support)
-- Role-protected admin shell (dashboard, orders, catalogue, providers, pricing placeholders)
-- Drizzle schema for core domain tables + initial SQL migration
-- Env validation, DB client, mock catalogue data, basic tests
+- Protected customer account area with a live numbers/inbox dashboard
+- Role-protected admin shell; admin providers/catalogue read the number provider
+- Service-specific SMS activations and private number rentals with a provider adapter
+- Real order lifecycle (pending payment, paid, provisioning, active/fulfilled, refunds) with idempotency, fulfilment events, and audit logs
+- Sandbox number provider and sandbox payments, clearly labeled
+- Drizzle schema + migrations for the number vertical
+- Env validation, DB client, unit tests
 
 Not implemented (intentionally):
-- Live Bachs payments
-- Live provider provisioning / inventory sync
-- Real order creation/fulfilment flows
+
+- Live Bachs payments (endpoints unverified in this repo)
+- Live number provider adapter (no contract/credentials available)
+- Real eSIM order creation/fulfilment (still mock)
 - Wallet balances
 - Admin CRUD operations
 
@@ -94,11 +100,22 @@ Copy-Item .env.example .env.local
 ```
 
 Required for auth + DB features:
+
 - `DATABASE_URL` (Neon pooled connection string)
 - `BETTER_AUTH_SECRET` (long random secret)
 - `BETTER_AUTH_URL` (e.g. `http://localhost:3000`)
 
+Numbers and payments:
+
+- `NUMBER_PROVIDER` - `sandbox` (default in development), `live`, or `not_configured`
+  (default in production). `live` requires `NUMBER_PROVIDER_BASE_URL` and
+  `NUMBER_PROVIDER_API_KEY`.
+- `PAYMENTS_MODE` - `sandbox` (default in development), `bachs`, or `disabled`
+  (default in production). Bachs is not implemented yet.
+- `NUMBER_WEBHOOK_SECRET` - HMAC secret for provider callbacks; required in production.
+
 Optional placeholders (not active yet): `BACHS_*`, `RESEND_API_KEY`, `SENTRY_DSN`.
+See `docs/numbers-architecture.md` for the full design and live-provider checklist.
 
 ### 3. Run database migrations
 
@@ -107,6 +124,7 @@ pnpm db:migrate
 ```
 
 Useful DB commands:
+
 ```bash
 pnpm db:generate   # generate SQL migration from schema changes
 pnpm db:migrate    # apply migrations
@@ -141,16 +159,20 @@ Open http://localhost:3000.
 
 ## Database notes
 
-Initial schema includes:
+Schema includes:
+
 - Better Auth tables: `users`, `sessions`, `accounts`, `verifications`
-- Domain tables: `provider_accounts`, `provider_products`, `product_offers`, `price_quotes`, `orders`, `order_items`, `payments`, `provider_transactions`, `esim_profiles`, `number_rentals`, `number_subscriptions`, `webhook_events`, `ledger_entries`, `refunds`, `jobs`, `audit_logs`
+- eSIM/order core: `provider_accounts`, `provider_products`, `product_offers`, `price_quotes`, `orders`, `order_items`, `payments`, `provider_transactions`, `esim_profiles`, `webhook_events`, `ledger_entries`, `refunds`, `jobs`, `audit_logs`
+- Numbers: `number_services`, `provider_service_mappings`, `provider_country_availability`, `number_activations`, `order_fulfilment_events`, `inbound_messages`, `call_events`, `number_rentals`, `number_subscriptions`
 
 Design choices:
+
 - UUID IDs for domain tables
 - Integer minor-unit money fields (`*_minor`) for app calculations
 - PostgreSQL numeric for FX rates
 - FK constraints and indexes on common lookup paths
 - JSONB metadata for provider-specific payloads
+- Unique idempotency keys on orders, activations, rentals, and payments (Neon HTTP has no interactive transactions)
 
 ## Security notes
 
@@ -171,6 +193,7 @@ Design choices:
 ## Deployment (Pxxl target)
 
 Pxxl compatibility should be validated in the next phase. Before deployment:
+
 1. Set production env vars (Neon, Better Auth secret/URL, app URL)
 2. Run `pnpm build`
 3. Run `pnpm db:migrate` against production DB
@@ -178,18 +201,16 @@ Pxxl compatibility should be validated in the next phase. Before deployment:
 
 ## Known limitations
 
-- No live payments (Bachs) or provider API integrations yet
-- Storefront uses labeled mock catalogue data
-- Order history in account/admin is sample UI data (no real order creation)
+- No live number provider adapter or live Bachs payments (both fail closed until configured)
+- eSIM catalogue/orders remain mock data; number order history in account/admin is still sample UI
 - No admin mutation workflows yet
+- Rate limiting is in-memory (per instance)
 - Service worker is intentionally minimal
-- Vitest coverage is basic (utility/catalogue unit tests)
 
 ## Next implementation phase
 
-1. Wire Bachs payment initialization/webhook verification (idempotent)
-2. Implement provider adapters (eSIM/numbers) with server-only secrets
-3. Real order creation, payment state machine, fulfilment jobs, and audit/ledger writes
-4. Admin CRUD for products/providers/pricing + role-managed admin users
-5. Customer order history from DB and secure eSIM/number delivery views
-6. Observability (Sentry), email (Resend), and rate limiting hardening
+1. Implement a live `NumberProvider` from a verified provider contract and seed provider products
+2. Wire Bachs checkout/verification once the real endpoints are confirmed
+3. Move account/admin order history to the database and add admin CRUD
+4. Replace the in-memory rate limiter with a shared store
+5. Observability (Sentry), email (Resend), and notification hardening
