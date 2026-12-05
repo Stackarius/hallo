@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerSession } from "@/lib/auth";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import { BottomNav } from "@/components/navigation/bottom-nav";
 import { APP_NAME } from "@/lib/constants";
 import { Home, Package, Smartphone, Phone, Settings, LifeBuoy } from "lucide-react";
@@ -28,10 +29,8 @@ export default async function AccountLayout({ children }: { children: React.Reac
           </Link>
           <div className="flex items-center gap-3">
             <span className="hidden text-sm text-muted-foreground sm:inline">{session.user.email}</span>
-            <form action="/api/auth/sign-out" method="post">
-              {/* fallback link; real signout uses client in settings */}
-            </form>
             <Link href="/account/settings" className="text-sm font-medium text-accent hover:text-accent-strong">Account</Link>
+            <SignOutButton size="sm" variant="ghost" className="text-muted-foreground">Sign out</SignOutButton>
           </div>
         </div>
       </header>

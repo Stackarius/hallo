@@ -8,10 +8,26 @@ import { db } from "@/lib/db";
 import { env, hasDatabase } from "@/lib/env/server";
 import * as schema from "../../drizzle/schema";
 
+const adminEmails = new Set(
+  (env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean),
+);
+
+const trustedOrigins = Array.from(
+  new Set(
+    [env.NEXT_PUBLIC_APP_URL, ...(env.BETTER_AUTH_TRUSTED_ORIGINS?.split(",") ?? [])]
+      .map((origin) => origin?.trim())
+      .filter((origin): origin is string => Boolean(origin)),
+  ),
+);
+
 export const auth = hasDatabase
   ? betterAuth({
       baseURL: env.BETTER_AUTH_URL,
       secret: env.BETTER_AUTH_SECRET,
+      trustedOrigins,
       database: drizzleAdapter(db, {
         provider: "pg",
         schema: {
@@ -36,6 +52,18 @@ export const auth = hasDatabase
           },
         },
       },
+      databaseHooks: {
+        user: {
+          create: {
+            before: async (user) => {
+              if (adminEmails.has(user.email.toLowerCase())) {
+                return { data: { ...user, role: "admin" } };
+              }
+              return { data: user };
+            },
+          },
+        },
+      },
       session: {
         expiresIn: 60 * 60 * 24 * 7,
         updateAge: 60 * 60 * 24,
@@ -54,51 +82,13 @@ export const auth = hasDatabase
 
 export type Session = typeof auth.$Infer.Session;
 
-/**
- * TEMPORARY: local preview bypass so the account and admin areas can be explored
- * before auth is fully wired. It is disabled in production and only used when no
- * real session exists. Remove this block (and the DEV_AUTH_BYPASS_* env vars) once
- * auth is complete.
- */
-export const isDevAuthBypassEnabled =
-  env.NODE_ENV !== "production" && env.DEV_AUTH_BYPASS === true;
-
-function getDevBypassSession(): Session {
-  const now = new Date();
-  const user = {
-    id: "dev-user",
-    name: env.DEV_AUTH_BYPASS_NAME,
-    email: env.DEV_AUTH_BYPASS_EMAIL,
-    emailVerified: true,
-    image: null,
-    role: env.DEV_AUTH_BYPASS_ROLE,
-    createdAt: now,
-    updatedAt: now,
-  };
-  const session = {
-    id: "dev-session",
-    token: "dev-session-token",
-    userId: user.id,
-    expiresAt: new Date(now.getTime() + 1000 * 60 * 60 * 24 * 7),
-    createdAt: now,
-    updatedAt: now,
-    ipAddress: "127.0.0.1",
-    userAgent: "dev-auth-bypass",
-  };
-  return { session, user } as unknown as Session;
-}
-
 export async function getServerSession() {
-  if (hasDatabase && auth) {
-    try {
-      const session = await auth.api.getSession({ headers: await headers() });
-      if (session?.user) return session;
-    } catch {
-      // Fall through to the dev bypass (if enabled) or return null.
-    }
+  if (!hasDatabase || !auth) return null;
+  try {
+    return await auth.api.getSession({ headers: await headers() });
+  } catch {
+    return null;
   }
-  if (isDevAuthBypassEnabled) return getDevBypassSession();
-  return null;
 }
 
 export async function requireUser() {
@@ -113,4 +103,3 @@ export async function requireAdmin() {
   if (!session?.user || role !== "admin") return null;
   return session;
 }
-

@@ -8,11 +8,14 @@ const serverSchema = z.object({
   DATABASE_URL_UNPOOLED: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   BETTER_AUTH_SECRET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   BETTER_AUTH_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
+  BETTER_AUTH_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  BETTER_AUTH_TRUSTED_ORIGINS: z.preprocess(emptyToUndefined, z.string().optional()),
   BACHS_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   BACHS_WEBHOOK_SECRET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   RESEND_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   SENTRY_DSN: z.preprocess(emptyToUndefined, z.string().url().optional()),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  ADMIN_EMAILS: z.preprocess(emptyToUndefined, z.string().optional()),
 });
 
 const clientSchema = z.object({
