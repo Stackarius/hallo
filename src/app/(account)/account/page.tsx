@@ -1,46 +1,177 @@
 ﻿import Link from "next/link";
+import {
+  Wallet,
+  Plus,
+  Ticket,
+  Globe,
+  Phone,
+  MessageSquare,
+  Receipt,
+  Gift,
+  LifeBuoy,
+  Signal,
+  ArrowUpRight,
+  Sparkles,
+  ScanLine,
+  type LucideIcon,
+} from "lucide-react";
 import { getServerSession } from "@/lib/auth";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { formatNgn } from "@/lib/currency";
 import { Badge } from "@/components/ui/badge";
-import { Package, Smartphone, Phone, ArrowRight } from "lucide-react";
+
+type Asset = { label: string; value: string; icon: LucideIcon; href: string; tint: string };
+
+const wallet = { balanceMinor: 0 };
+
+const assets: Asset[] = [
+  { label: "eSIMs", value: "0", icon: Globe, href: "/account/esims", tint: "bg-accent-soft text-accent" },
+  { label: "Inbox", value: "0", icon: MessageSquare, href: "/account/numbers", tint: "bg-[#1C2340] text-[#8AA0FF]" },
+  { label: "Orders", value: "0", icon: Receipt, href: "/account/orders", tint: "bg-[#2A2114] text-warning" },
+  { label: "Gift cards", value: "0", icon: Gift, href: "/esims", tint: "bg-[#2A161C] text-[#F0A8B8]" },
+];
+
+const quickActions: Asset[] = [
+  { label: "Buy eSIM", value: "", icon: Globe, href: "/esims", tint: "bg-accent text-[#04120D]" },
+  { label: "Get number", value: "", icon: Phone, href: "/numbers", tint: "bg-white/10 text-foreground" },
+  { label: "Redeem", value: "", icon: ScanLine, href: "/account/support", tint: "bg-white/10 text-foreground" },
+  { label: "Support", value: "", icon: LifeBuoy, href: "/account/support", tint: "bg-white/10 text-foreground" },
+];
 
 export default async function AccountOverviewPage() {
   const session = await getServerSession();
-  const name = session?.user?.name?.split(" ")[0] || "there";
+  const firstName = session?.user?.name?.split(" ")[0] || "there";
+
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="section-kicker">Account</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-foreground">Hello, {name}</h1>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">Manage your orders and digital products. Live purchases will appear here once payments and fulfilment are enabled.</p>
+    <div className="space-y-5">
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <p className="section-kicker">Wallet</p>
+          <h1 className="mt-1.5 text-2xl font-semibold tracking-[-0.03em] text-foreground">Hi, {firstName}</h1>
+        </div>
+        <Link
+          href="/account/settings"
+          aria-label="Settings"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <Sparkles className="h-[18px] w-[18px]" />
+        </Link>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        {[{label:"Orders",value:"0",icon:Package,note:"No orders yet"},{label:"Active eSIMs",value:"0",icon:Smartphone,note:"Placeholder"},{label:"Active numbers",value:"0",icon:Phone,note:"Placeholder"}].map((s)=>{const Icon=s.icon; return (
-          <Card key={s.label}><CardContent className="p-5"><div className="flex items-center justify-between"><div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-accent-soft text-accent"><Icon className="h-5 w-5" /></div><Badge variant="default">{s.note}</Badge></div><p className="mt-4 text-2xl font-semibold tracking-[-0.02em] text-foreground">{s.value}</p><p className="mt-1 text-sm text-muted-foreground">{s.label}</p></CardContent></Card>
-        );})}
-      </div>
+      <section className="relative overflow-hidden rounded-[26px] border border-accent-line bg-[linear-gradient(135deg,#0F2A23_0%,#0C1A16_52%,#123128_100%)] p-5 shadow-[0_12px_34px_rgba(0,0,0,0.4)]">
+        <div className="flex items-center justify-between">
+          <span className="inline-flex items-center gap-2 text-[12px] font-medium text-[#7FA096]">
+            <Wallet className="h-4 w-4 text-accent" />
+            Available balance
+          </span>
+          <Badge variant="accent">NGN</Badge>
+        </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
-        <div className="card-surface p-5">
-          <h2 className="text-base font-semibold text-foreground">Get started</h2>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">Browse the mock catalogue to see the product experience. Checkout will be connected in the next phase.</p>
-          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-            <Link href="/esims"><Button>Browse eSIMs <ArrowRight className="h-4 w-4" /></Button></Link>
-            <Link href="/numbers"><Button variant="outline">Browse numbers</Button></Link>
+        <p className="mt-3 text-[2.5rem] font-semibold leading-none tracking-[-0.045em] text-foreground">
+          {formatNgn(wallet.balanceMinor)}
+        </p>
+
+        <div className="mt-5 flex items-center gap-2">
+          <button
+            type="button"
+            aria-disabled="true"
+            title="Top-up is coming soon"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-[14px] bg-accent px-4 py-3 text-[13px] font-semibold text-[#04120D] opacity-90 transition-opacity hover:opacity-100"
+          >
+            <Plus className="h-4 w-4" strokeWidth={2.4} />
+            Add funds
+          </button>
+          <button
+            type="button"
+            aria-disabled="true"
+            title="Redeem is coming soon"
+            aria-label="Redeem code"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-[14px] border border-white/10 bg-white/5 text-foreground transition-colors hover:bg-white/10"
+          >
+            <Ticket className="h-[18px] w-[18px]" />
+          </button>
+        </div>
+      </section>
+
+      <section className="grid grid-cols-2 gap-3">
+        {assets.map((asset) => {
+          const Icon = asset.icon;
+          return (
+            <Link
+              key={asset.label}
+              href={asset.href}
+              className="group flex items-center gap-3 rounded-[20px] border border-border bg-surface p-4 transition-all hover:border-accent-line"
+            >
+              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] ${asset.tint}`}>
+                <Icon className="h-5 w-5" strokeWidth={2} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[19px] font-semibold leading-none tracking-[-0.02em] text-foreground">{asset.value}</p>
+                <p className="mt-1 truncate text-[11px] font-medium text-muted-foreground">{asset.label}</p>
+              </div>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-subtle transition-colors group-hover:text-accent" />
+            </Link>
+          );
+        })}
+      </section>
+
+      <section>
+        <div className="flex items-center justify-between">
+          <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">Quick actions</h2>
+        </div>
+        <div className="mt-3 grid grid-cols-4 gap-2">
+          {quickActions.map((action) => {
+            const Icon = action.icon;
+            return (
+              <Link
+                key={action.label}
+                href={action.href}
+                className="flex flex-col items-center gap-2 rounded-[18px] border border-border bg-surface px-2 py-3.5 text-center transition-colors hover:border-accent-line"
+              >
+                <span className={`flex h-10 w-10 items-center justify-center rounded-[13px] ${action.tint}`}>
+                  <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
+                </span>
+                <span className="text-[10.5px] font-medium leading-tight text-muted-foreground">{action.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="rounded-[20px] border border-border bg-surface p-5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">Active now</h2>
+          <Link href="/esims" className="inline-flex items-center gap-1 text-[12px] font-medium text-accent hover:text-accent-strong">
+            Browse <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+        <div className="mt-4 flex items-center gap-3">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-dashed border-border-strong text-subtle">
+            <Signal className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[13.5px] font-medium text-foreground">Nothing active yet</p>
+            <p className="mt-0.5 text-[12px] text-muted-foreground">Your live eSIMs and numbers will show here.</p>
           </div>
         </div>
-        <div className="card-surface p-5">
-          <h2 className="text-base font-semibold text-foreground">Account status</h2>
-          <div className="mt-4 space-y-3 text-sm">
-            <div className="flex justify-between gap-4"><span className="text-muted-foreground">Email</span><span className="font-medium text-foreground">{session?.user?.email}</span></div>
-            <div className="flex justify-between gap-4"><span className="text-muted-foreground">Role</span><span className="font-medium text-foreground capitalize">{(session?.user as { role?: string } | undefined)?.role || "customer"}</span></div>
-            <div className="flex justify-between gap-4"><span className="text-muted-foreground">Payments</span><span className="font-medium text-foreground">Not connected yet</span></div>
+      </section>
+
+      <section>
+        <div className="flex items-center justify-between">
+          <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">Recent activity</h2>
+          <Link href="/account/orders" className="text-[12px] font-medium text-accent hover:text-accent-strong">All</Link>
+        </div>
+        <div className="mt-3 rounded-[20px] border border-border bg-surface">
+          <div className="flex items-center gap-3 p-4">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-muted text-muted-foreground">
+              <Receipt className="h-[18px] w-[18px]" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[13.5px] font-medium text-foreground">No transactions yet</p>
+              <p className="mt-0.5 text-[12px] text-muted-foreground">Purchases appear here after checkout.</p>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
-

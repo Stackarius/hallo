@@ -16,6 +16,7 @@ const serverSchema = z.object({
   SENTRY_DSN: z.preprocess(emptyToUndefined, z.string().url().optional()),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   ADMIN_EMAILS: z.preprocess(emptyToUndefined, z.string().optional()),
+  NUMBER_WEBHOOK_SECRET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
 });
 
 const clientSchema = z.object({

@@ -1,5 +1,5 @@
 ﻿import { esimProducts, numberProducts } from "@/lib/mock/catalogue";
-import { formatMoney } from "@/lib/utils";
+import { formatNgn } from "@/lib/currency";
 import { Badge } from "@/components/ui/badge";
 
 export default function AdminCataloguePage() {
@@ -19,7 +19,7 @@ export default function AdminCataloguePage() {
           {esimProducts.map((p) => (
             <div key={p.id} className="flex items-center justify-between gap-4 border-b border-border pb-3 last:border-0 last:pb-0 text-sm">
               <div className="min-w-0"><p className="font-medium text-foreground truncate">{p.flag} {p.name}</p><p className="text-xs text-muted-foreground">{p.dataGb}GB ? {p.validityDays} days ? {p.providerLabel}</p></div>
-              <div className="flex items-center gap-3 shrink-0"><span className="text-muted-foreground">{formatMoney(p.priceUsdMinor)}</span><Badge variant="accent">Mock</Badge></div>
+              <div className="flex items-center gap-3 shrink-0"><span className="text-muted-foreground">{formatNgn(p.priceUsdMinor)}</span><Badge variant="accent">Mock</Badge></div>
             </div>
           ))}
         </div>
@@ -33,7 +33,7 @@ export default function AdminCataloguePage() {
           {numberProducts.map((p) => (
             <div key={p.id} className="flex items-center justify-between gap-4 border-b border-border pb-3 last:border-0 last:pb-0 text-sm">
               <div className="min-w-0"><p className="font-medium text-foreground truncate">{p.flag} {p.name}</p><p className="text-xs text-muted-foreground">{p.rentalMode} ? {p.periodLabel}</p></div>
-              <div className="flex items-center gap-3 shrink-0"><span className="text-muted-foreground">{formatMoney(p.priceUsdMinor)}</span><Badge variant="accent">Mock</Badge></div>
+              <div className="flex items-center gap-3 shrink-0"><span className="text-muted-foreground">{formatNgn(p.priceUsdMinor)}</span><Badge variant="accent">Mock</Badge></div>
             </div>
           ))}
         </div>

@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ChevronRight, X } from "lucide-react";
-import { formatMoney } from "@/lib/utils";
+import { formatNgn } from "@/lib/currency";
 import type { EsimProduct } from "@/lib/mock/catalogue";
 
 type Country = {
@@ -52,7 +52,7 @@ export function DestinationsForYou({ countries, products }: { countries: Country
             <div className="mt-3 flex items-center justify-between gap-1.5">
               <div className="min-w-0">
                 <p className="truncate text-[13px] font-semibold text-foreground">{c.name}</p>
-                <p className="mt-0.5 whitespace-nowrap text-[11px] text-muted-foreground">From {formatMoney(c.fromMinor)}</p>
+                <p className="mt-0.5 whitespace-nowrap text-[11px] text-muted-foreground">From {formatNgn(c.fromMinor)}</p>
               </div>
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent transition-colors group-hover:bg-accent group-hover:text-[#04120D]">
                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -83,7 +83,7 @@ export function DestinationsForYou({ countries, products }: { countries: Country
                 <div className="min-w-0">
                   <h3 className="truncate text-[17px] font-semibold tracking-[-0.02em] text-foreground">{selected.name}</h3>
                   <p className="mt-0.5 text-[12px] text-muted-foreground">
-                    {plans.length} {plans.length === 1 ? "plan" : "plans"} · from {formatMoney(selected.fromMinor)}
+                    {plans.length} {plans.length === 1 ? "plan" : "plans"} Â· from {formatNgn(selected.fromMinor)}
                   </p>
                 </div>
               </div>
@@ -111,18 +111,18 @@ export function DestinationsForYou({ countries, products }: { countries: Country
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[14px] font-semibold text-foreground">{p.name}</p>
                       <p className="mt-0.5 text-[12px] text-muted-foreground">
-                        {p.dataGb}GB · {p.validityDays} days · {p.kind === "voice_sms_data" ? "Voice + SMS" : "Data only"}
+                        {p.dataGb}GB Â· {p.validityDays} days Â· {p.kind === "voice_sms_data" ? "Voice + SMS" : "Data only"}
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2 text-right">
-                      <p className="text-[14px] font-semibold text-foreground">{formatMoney(p.priceUsdMinor)}</p>
+                      <p className="text-[14px] font-semibold text-foreground">{formatNgn(p.priceUsdMinor)}</p>
                       <ChevronRight className="h-4 w-4 text-subtle transition-colors group-hover:text-accent" />
                     </div>
                   </Link>
                 ))}
               </div>
               <p className="mt-4 px-1 text-[11px] leading-5 text-subtle">
-                Mock catalogue · live checkout and provider fulfillment are not enabled yet.
+                Mock catalogue Â· live checkout and provider fulfillment are not enabled yet.
               </p>
             </div>
           </div>

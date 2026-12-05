@@ -4,13 +4,13 @@ import { getServerSession } from "@/lib/auth";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { BottomNav } from "@/components/navigation/bottom-nav";
 import { APP_NAME } from "@/lib/constants";
-import { Home, Package, Smartphone, Phone, Settings, LifeBuoy } from "lucide-react";
+import { Home, Package, Smartphone, MessageSquare, Settings, LifeBuoy } from "lucide-react";
 
 const nav = [
   { href: "/account", label: "Overview", icon: Home },
   { href: "/account/orders", label: "Orders", icon: Package },
   { href: "/account/esims", label: "My eSIMs", icon: Smartphone },
-  { href: "/account/numbers", label: "My numbers", icon: Phone },
+  { href: "/account/numbers", label: "Inbox", icon: MessageSquare },
   { href: "/account/settings", label: "Settings", icon: Settings },
   { href: "/account/support", label: "Support", icon: LifeBuoy },
 ];

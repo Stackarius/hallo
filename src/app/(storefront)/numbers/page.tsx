@@ -1,6 +1,7 @@
-﻿import { Phone, MessageSquare, Shield, Clock } from "lucide-react";
+﻿import Link from "next/link";
+import { Phone, MessageSquare, Shield, Clock } from "lucide-react";
 import { numberProducts } from "@/lib/mock/catalogue";
-import { formatMoney } from "@/lib/utils";
+import { formatNgn } from "@/lib/currency";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -54,10 +55,12 @@ export default function NumbersPage() {
               </div>
               <div className="mt-5 flex items-end justify-between gap-3 border-t border-border pt-4">
                 <div>
-                  <p className="text-[20px] font-semibold tracking-[-0.02em] text-foreground">{formatMoney(n.priceUsdMinor)}</p>
+                  <p className="text-[20px] font-semibold tracking-[-0.02em] text-foreground">{formatNgn(n.priceUsdMinor)}</p>
                   <p className="text-[11px] text-subtle">Mock price ? {n.providerLabel}</p>
                 </div>
-                <Button size="sm" disabled>Coming soon</Button>
+                <Button asChild size="sm" variant="outline">
+                  <Link href={`/numbers/${n.slug}`}>View details</Link>
+                </Button>
               </div>
             </div>
           ))}

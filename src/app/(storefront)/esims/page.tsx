@@ -1,7 +1,7 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { Search, ChevronRight, Globe } from "lucide-react";
 import { esimProducts, getCountriesWithEsims } from "@/lib/mock/catalogue";
-import { formatMoney } from "@/lib/utils";
+import { formatNgn } from "@/lib/currency";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 
@@ -62,7 +62,7 @@ async function EsimsPageContent({ searchParams }: { searchParams?: Promise<{ q?:
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted text-2xl">{c.flag}</span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[14px] font-semibold text-foreground">{c.name}</p>
-                <p className="mt-0.5 text-[12px] text-muted-foreground">From {formatMoney(c.fromMinor)}</p>
+                <p className="mt-0.5 text-[12px] text-muted-foreground">From {formatNgn(c.fromMinor)}</p>
               </div>
               <ChevronRight className="h-4 w-4 shrink-0 text-subtle group-hover:text-accent transition-colors hidden sm:block" />
             </Link>
@@ -107,8 +107,8 @@ async function EsimsPageContent({ searchParams }: { searchParams?: Promise<{ q?:
               </div>
               <div className="mt-5 flex items-end justify-between gap-3 border-t border-border pt-4">
                 <div>
-                  <p className="text-[20px] font-semibold tracking-[-0.02em] text-foreground">{formatMoney(p.priceUsdMinor)}</p>
-                  <p className="text-[11px] text-subtle">Mock price ? USD</p>
+                  <p className="text-[20px] font-semibold tracking-[-0.02em] text-foreground">{formatNgn(p.priceUsdMinor)}</p>
+                  <p className="text-[11px] text-subtle">Mock price · NGN</p>
                 </div>
                 <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-accent group-hover:text-accent-strong">View details <ChevronRight className="h-4 w-4" /></span>
               </div>

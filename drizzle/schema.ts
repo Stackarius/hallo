@@ -251,6 +251,48 @@ export const numberSubscriptions = pgTable("number_subscriptions", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 }, (t) => [index("number_subscriptions_user_idx").on(t.userId), index("number_subscriptions_renewal_idx").on(t.nextRenewalAt)]);
 
+export const inboundMessages = pgTable("inbound_messages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  numberRentalId: uuid("number_rental_id").references(() => numberRentals.id, { onDelete: "set null" }),
+  userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+  providerId: uuid("provider_id").references(() => providerAccounts.id, { onDelete: "set null" }),
+  providerMessageId: text("provider_message_id"),
+  channel: text("channel").notNull().default("sms"),
+  sender: text("sender").notNull(),
+  recipient: text("recipient").notNull(),
+  body: text("body").notNull(),
+  otpCode: text("otp_code"),
+  status: text("status").notNull().default("received"),
+  receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+  metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("inbound_messages_user_idx").on(t.userId),
+  index("inbound_messages_rental_idx").on(t.numberRentalId),
+  index("inbound_messages_received_idx").on(t.receivedAt),
+]);
+
+export const callEvents = pgTable("call_events", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  numberRentalId: uuid("number_rental_id").references(() => numberRentals.id, { onDelete: "set null" }),
+  userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+  providerId: uuid("provider_id").references(() => providerAccounts.id, { onDelete: "set null" }),
+  providerCallId: text("provider_call_id"),
+  direction: text("direction").notNull().default("inbound"),
+  caller: text("caller"),
+  callee: text("callee"),
+  status: text("status").notNull().default("received"),
+  durationSeconds: integer("duration_seconds").notNull().default(0),
+  recordingUrl: text("recording_url"),
+  occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull().defaultNow(),
+  metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("call_events_user_idx").on(t.userId),
+  index("call_events_rental_idx").on(t.numberRentalId),
+  index("call_events_occurred_idx").on(t.occurredAt),
+]);
+
 export const webhookEvents = pgTable("webhook_events", {
   id: uuid("id").primaryKey().defaultRandom(),
   provider: text("provider").notNull(),

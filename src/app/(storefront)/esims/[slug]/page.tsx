@@ -1,8 +1,8 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check, Globe, Shield, Clock, Info, Wifi, Signal } from "lucide-react";
 import { getEsimBySlug, esimProducts, getEsimsByCountry, getCountriesWithEsims } from "@/lib/mock/catalogue";
-import { formatMoney } from "@/lib/utils";
+import { formatNgn } from "@/lib/currency";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -41,7 +41,7 @@ export default async function EsimDetailOrCountryPage({ params }: { params: Prom
               <p className="mt-4 text-[13px] leading-6 text-muted-foreground">{p.description}</p>
               <div className="mt-5 flex items-end justify-between gap-3 border-t border-border pt-4">
                 <div>
-                  <p className="text-[20px] font-semibold tracking-[-0.02em] text-foreground">{formatMoney(p.priceUsdMinor)}</p>
+                  <p className="text-[20px] font-semibold tracking-[-0.02em] text-foreground">{formatNgn(p.priceUsdMinor)}</p>
                   <p className="text-[11px] text-subtle">Mock price</p>
                 </div>
                 <span className="text-[13px] font-semibold text-accent">View details</span>
@@ -122,8 +122,8 @@ export default async function EsimDetailOrCountryPage({ params }: { params: Prom
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[13px] text-muted-foreground">Package price</p>
-                <p className="mt-1 text-[2.25rem] font-semibold tracking-[-0.04em] text-foreground">{formatMoney(product.priceUsdMinor)}</p>
-                <p className="mt-1 text-[12px] text-subtle">USD ? one-time purchase</p>
+                <p className="mt-1 text-[2.25rem] font-semibold tracking-[-0.04em] text-foreground">{formatNgn(product.priceUsdMinor)}</p>
+                <p className="mt-1 text-[12px] text-subtle">NGN · one-time purchase</p>
               </div>
               <Badge variant="accent">Mock listing</Badge>
             </div>

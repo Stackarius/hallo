@@ -1,5 +1,5 @@
 ﻿import { mockOrders } from "@/lib/mock/orders";
-import { formatMoney } from "@/lib/utils";
+import { formatNgn } from "@/lib/currency";
 import { Badge } from "@/components/ui/badge";
 
 export default function AdminOrdersPage() {
@@ -29,7 +29,7 @@ export default function AdminOrdersPage() {
                   <td className="px-4 py-3 text-muted-foreground">{o.item}</td>
                   <td className="px-4 py-3"><Badge variant={o.status.includes("Pending")?"warn":"success"}>{o.status}</Badge></td>
                   <td className="px-4 py-3 text-muted-foreground">{o.fulfilment}</td>
-                  <td className="px-4 py-3 text-right font-medium text-foreground">{formatMoney(o.total, o.currency)}</td>
+                  <td className="px-4 py-3 text-right font-medium text-foreground">{formatNgn(o.total)}</td>
                 </tr>
               ))}
             </tbody>

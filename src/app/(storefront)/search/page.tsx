@@ -2,7 +2,7 @@
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { searchProducts } from "@/lib/mock/catalogue";
-import { formatMoney } from "@/lib/utils";
+import { formatNgn } from "@/lib/currency";
 import { Badge } from "@/components/ui/badge";
 
 export default async function SearchPage({ searchParams }: { searchParams?: Promise<{ q?: string }> }) {
@@ -35,7 +35,7 @@ export default async function SearchPage({ searchParams }: { searchParams?: Prom
                     <span className="text-xl">{p.flag}</span>
                     <div className="min-w-0"><p className="truncate text-sm font-medium text-foreground">{p.name}</p><p className="text-xs text-muted-foreground">{p.dataGb}GB ? {p.validityDays} days</p></div>
                   </div>
-                  <p className="shrink-0 text-sm font-semibold text-foreground">{formatMoney(p.priceUsdMinor)}</p>
+                  <p className="shrink-0 text-sm font-semibold text-foreground">{formatNgn(p.priceUsdMinor)}</p>
                 </Link>
               ))}
               {results.esims.length === 0 ? <p className="text-sm text-muted-foreground">No eSIM matches.</p> : null}
@@ -45,7 +45,7 @@ export default async function SearchPage({ searchParams }: { searchParams?: Prom
             <h2 className="text-base font-semibold text-foreground">Virtual numbers</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {results.numbers.map((n) => (
-                <Link key={n.id} href="/numbers" className="card-surface flex items-center justify-between gap-4 p-4 hover:border-border-strong">
+                <Link key={n.id} href={`/numbers/${n.slug}`} className="card-surface flex items-center justify-between gap-4 p-4 hover:border-border-strong">
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="text-xl">{n.flag}</span>
                     <div className="min-w-0"><p className="truncate text-sm font-medium text-foreground">{n.name}</p><p className="text-xs text-muted-foreground">{n.type === "voice_sms" ? "Voice + SMS" : "SMS"}</p></div>

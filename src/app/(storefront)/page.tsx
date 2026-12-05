@@ -1,7 +1,7 @@
 ﻿import Link from "next/link";
 import { Search, ArrowRight, Globe, Gift, Phone, ChevronRight } from "lucide-react";
 import { getCountriesWithEsims, esimProducts, numberProducts } from "@/lib/mock/catalogue";
-import { formatMoney } from "@/lib/utils";
+import { formatNgn } from "@/lib/currency";
 import { DestinationsForYou } from "@/components/home/destinations-for-you";
 
 export default function HomePage() {
@@ -52,7 +52,7 @@ export default function HomePage() {
               </span>
               <p className="mt-4 text-[12px] font-medium text-[#7FA096]">Travel eSIMs from</p>
               <p className="mt-0.5 text-[2.25rem] font-semibold leading-none tracking-[-0.045em] text-foreground">
-                {formatMoney(cheapest.fromMinor)}
+                {formatNgn(cheapest.fromMinor)}
               </p>
               <p className="mt-2 text-[12px] text-[#8FA89F]">
                 {cheapest.name} · {cheapest.count} plans · instant digital delivery
@@ -106,8 +106,8 @@ export default function HomePage() {
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">{formatMoney(p.priceUsdMinor)}</p>
-                    <p className="text-[11px] text-subtle">USD</p>
+                    <p className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">{formatNgn(p.priceUsdMinor)}</p>
+                    <p className="text-[11px] text-subtle">NGN</p>
                   </div>
                 </Link>
               ))}
@@ -125,7 +125,7 @@ export default function HomePage() {
               <div className="min-w-0">
                 <p className="text-[14px] font-semibold text-foreground">Virtual numbers</p>
                 <p className="mt-0.5 truncate text-[12px] text-muted-foreground">
-                  {numbers[0].name} · {formatMoney(numbers[0].priceUsdMinor)}
+                  {numbers[0].name} · {formatNgn(numbers[0].priceUsdMinor)}
                 </p>
               </div>
             </div>

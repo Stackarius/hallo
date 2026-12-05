@@ -1,8 +1,8 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CreditCard, Info, Lock, ShieldCheck } from "lucide-react";
 import { getEsimBySlug } from "@/lib/mock/catalogue";
-import { formatMoney } from "@/lib/utils";
+import { formatNgn } from "@/lib/currency";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -41,10 +41,10 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
                   <div className="min-w-0">
                     <p className="text-[15px] font-semibold text-foreground">{product.name}</p>
                     <p className="mt-1 text-[12px] text-muted-foreground">
-                      {product.countryName} · {product.dataGb}GB · {product.validityDays} days
+                      {product.countryName} Â· {product.dataGb}GB Â· {product.validityDays} days
                     </p>
                   </div>
-                  <p className="shrink-0 text-[15px] font-semibold text-foreground">{formatMoney(product.priceUsdMinor)}</p>
+                  <p className="shrink-0 text-[15px] font-semibold text-foreground">{formatNgn(product.priceUsdMinor)}</p>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Badge variant={product.kind === "voice_sms_data" ? "accent" : "default"}>
@@ -81,7 +81,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
             {[
               { icon: ShieldCheck, title: "Secure by design", body: "Server-side pricing and auditable records." },
               { icon: Lock, title: "No stored card data", body: "Payment details stay with the provider." },
-              { icon: Info, title: "Clear totals", body: "Prices shown in USD minor units." },
+              { icon: Info, title: "Clear totals", body: "Prices shown in Naira (converted from USD)." },
             ].map((item) => {
               const Icon = item.icon;
               return (
@@ -100,8 +100,8 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
             <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">Order summary</h2>
             <div className="mt-4 space-y-0 divide-y divide-border border-y border-border">
               {[
-                ["Subtotal", formatMoney(subtotalMinor)],
-                ["Fees", formatMoney(feesMinor)],
+                ["Subtotal", formatNgn(subtotalMinor)],
+                ["Fees", formatNgn(feesMinor)],
               ].map(([label, value]) => (
                 <div key={label} className="flex items-center justify-between gap-4 py-3 text-[14px]">
                   <span className="text-muted-foreground">{label}</span>
@@ -110,11 +110,11 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
               ))}
               <div className="flex items-center justify-between gap-4 py-3.5">
                 <span className="text-[14px] font-semibold text-foreground">Total</span>
-                <span className="text-[20px] font-semibold tracking-[-0.02em] text-foreground">{formatMoney(totalMinor)}</span>
+                <span className="text-[20px] font-semibold tracking-[-0.02em] text-foreground">{formatNgn(totalMinor)}</span>
               </div>
             </div>
             <Button className="mt-5 w-full" size="lg" disabled>
-              Pay {formatMoney(totalMinor)}
+              Pay {formatNgn(totalMinor)}
             </Button>
             <p className="mt-3 text-center text-[11px] leading-5 text-subtle">Payments are disabled in this phase.</p>
             <Link href="/esims" className="mt-4 inline-flex w-full items-center justify-center gap-1 text-[13px] font-medium text-accent hover:text-accent-strong">

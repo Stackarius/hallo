@@ -28,7 +28,7 @@ export default function AdminPricingPage() {
       <div className="card-surface p-5 flex items-center justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-foreground">Live pricing engine</p>
-          <p className="mt-1 text-sm text-muted-foreground">Not enabled. Current storefront uses labeled mock USD prices.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Not enabled. Current storefront uses labeled mock NGN prices.</p>
         </div>
         <Badge variant="warn">Placeholder</Badge>
       </div>

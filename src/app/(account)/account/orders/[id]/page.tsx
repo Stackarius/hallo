@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Info } from "lucide-react";
 import { getMockOrder } from "@/lib/mock/orders";
-import { formatMoney } from "@/lib/utils";
+import { formatNgn } from "@/lib/currency";
 import { Badge } from "@/components/ui/badge";
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -31,16 +31,16 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                 <p className="mt-1 text-xs text-muted-foreground">{order.kind} ? Qty 1</p>
                 <p className="mt-2 text-xs text-muted-foreground">Fulfilment: {order.fulfilment}</p>
               </div>
-              <p className="text-sm font-semibold text-foreground">{formatMoney(order.total, order.currency)}</p>
+              <p className="text-sm font-semibold text-foreground">{formatNgn(order.total)}</p>
             </div>
           </div>
         </div>
         <div className="card-surface p-5">
           <h2 className="text-base font-semibold text-foreground">Summary</h2>
           <div className="mt-4 space-y-3 text-sm">
-            <div className="flex justify-between gap-4"><span className="text-muted-foreground">Subtotal</span><span className="text-foreground">{formatMoney(order.total, order.currency)}</span></div>
-            <div className="flex justify-between gap-4"><span className="text-muted-foreground">Fees</span><span className="text-foreground">{formatMoney(0, order.currency)}</span></div>
-            <div className="flex justify-between gap-4 border-t border-border pt-3 font-medium"><span className="text-foreground">Total</span><span className="text-foreground">{formatMoney(order.total, order.currency)}</span></div>
+            <div className="flex justify-between gap-4"><span className="text-muted-foreground">Subtotal</span><span className="text-foreground">{formatNgn(order.total)}</span></div>
+            <div className="flex justify-between gap-4"><span className="text-muted-foreground">Fees</span><span className="text-foreground">{formatNgn(0)}</span></div>
+            <div className="flex justify-between gap-4 border-t border-border pt-3 font-medium"><span className="text-foreground">Total</span><span className="text-foreground">{formatNgn(order.total)}</span></div>
           </div>
           <div className="mt-5 rounded-[10px] bg-muted px-3 py-3 text-xs leading-5 text-muted-foreground flex gap-2"><Info className="h-4 w-4 shrink-0 mt-0.5" /><span>This is a sample order record for the foundation phase. No real payment or provider transaction is attached.</span></div>
         </div>

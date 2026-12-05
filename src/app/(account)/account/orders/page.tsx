@@ -1,6 +1,6 @@
 ﻿import Link from "next/link";
 import { mockOrders } from "@/lib/mock/orders";
-import { formatMoney } from "@/lib/utils";
+import { formatNgn } from "@/lib/currency";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/misc";
 
@@ -29,7 +29,7 @@ export default function OrdersPage() {
                   <p className="mt-1 truncate text-sm text-muted-foreground">{o.item}</p>
                   <p className="mt-2 text-xs text-subtle">{o.date} ? {o.kind}</p>
                 </div>
-                <p className="shrink-0 text-sm font-semibold text-foreground">{formatMoney(o.total, o.currency)}</p>
+                <p className="shrink-0 text-sm font-semibold text-foreground">{formatNgn(o.total)}</p>
               </div>
             </Link>
           ))}
