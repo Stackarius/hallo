@@ -45,8 +45,9 @@ export default async function AccountOverviewPage() {
     <div className="space-y-5">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="section-kicker">Wallet</p>
-          <h1 className="mt-1.5 text-2xl font-semibold tracking-[-0.03em] text-foreground">Hi, {firstName}</h1>
+          <p className="section-kicker">Account</p>
+          <h1 className="mt-1.5 text-2xl font-semibold tracking-[-0.03em] text-foreground">Wallet</h1>
+          <p className="mt-1 text-[12.5px] text-muted-foreground">Hi, {firstName}. Balance and activity.</p>
         </div>
         <Link
           href="/account/settings"

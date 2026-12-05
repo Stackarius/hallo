@@ -4,6 +4,8 @@ import { getServerSession } from "@/lib/auth";
 import { APP_NAME } from "@/lib/constants";
 import { LayoutDashboard, Package, Boxes, Plug, DollarSign, ArrowLeft } from "lucide-react";
 
+export const instant = false;
+
 const nav = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/orders", label: "Orders", icon: Package },

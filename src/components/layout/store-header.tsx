@@ -26,9 +26,9 @@ export function StoreHeader({ authed }: { authed: boolean }) {
           >
             <Search className="h-[18px] w-[18px]" />
           </Link>
-          <Link href={authed ? "/account/orders" : "/login"} className="hidden sm:inline-flex">
+          <Link href={authed ? "/account" : "/login"} className="hidden sm:inline-flex">
             <Button variant="ghost" size="sm" className="text-muted-foreground">
-              {authed ? "My account" : "Sign in"}
+              {authed ? "Wallet" : "Sign in"}
             </Button>
           </Link>
           <Link href={authed ? "/account" : "/login"} className="sm:hidden">

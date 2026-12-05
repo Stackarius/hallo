@@ -4,10 +4,12 @@ import { getServerSession } from "@/lib/auth";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { BottomNav } from "@/components/navigation/bottom-nav";
 import { APP_NAME } from "@/lib/constants";
-import { Home, Package, Smartphone, MessageSquare, Settings, LifeBuoy } from "lucide-react";
+import { Wallet, Package, Smartphone, MessageSquare, Settings, LifeBuoy } from "lucide-react";
+
+export const instant = false;
 
 const nav = [
-  { href: "/account", label: "Overview", icon: Home },
+  { href: "/account", label: "Wallet", icon: Wallet },
   { href: "/account/orders", label: "Orders", icon: Package },
   { href: "/account/esims", label: "My eSIMs", icon: Smartphone },
   { href: "/account/numbers", label: "Inbox", icon: MessageSquare },
@@ -47,7 +49,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
         </aside>
         <main className="min-w-0 pb-24 md:pb-0">{children}</main>
       </div>
-      <BottomNav />
+      <BottomNav authed />
     </div>
   );
 }

@@ -1,136 +1,145 @@
 ﻿import Link from "next/link";
-import { Search, ArrowRight, Globe, Gift, Phone, ChevronRight } from "lucide-react";
-import { getCountriesWithEsims, esimProducts, numberProducts } from "@/lib/mock/catalogue";
+import { redirect } from "next/navigation";
+import { ArrowRight, Globe, MessageSquare, Phone, ShieldCheck, Smartphone, Zap } from "lucide-react";
+import { getServerSession } from "@/lib/auth";
+import { esimProducts, getCountriesWithEsims } from "@/lib/mock/catalogue";
 import { formatNgn } from "@/lib/currency";
-import { DestinationsForYou } from "@/components/home/destinations-for-you";
+import { Button } from "@/components/ui/button";
 
-export default function HomePage() {
+export const instant = false;
+
+export default async function HomePage() {
+  const session = await getServerSession();
+  if (session?.user) redirect("/account");
+
   const countries = getCountriesWithEsims();
-  const popular = esimProducts.filter((p) => p.popular).slice(0, 3);
-  const numbers = numberProducts.slice(0, 1);
-  const cheapest = countries.reduce((min, c) => (c.fromMinor < min.fromMinor ? c : min), countries[0]);
+  const cheapest = countries.reduce((min, country) => (country.fromMinor < min.fromMinor ? country : min), countries[0]);
+  const popular = esimProducts.filter((product) => product.popular).slice(0, 3);
 
   return (
     <div>
       <section className="hero-surface border-b border-border">
-        <div className="container-page pb-6 pt-5">
-          <div className="mx-auto w-full max-w-[560px]">
-            <div>
-              <p className="text-[12px] font-medium text-subtle">Good to see you</p>
-              <h1 className="mt-0.5 text-[1.6rem] font-semibold tracking-[-0.04em] text-foreground">Hi, traveler.</h1>
-              <p className="mt-1 text-[13.5px] text-muted-foreground">Where are you headed next?</p>
+        <div className="container-page py-12 sm:py-16">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-accent-line bg-accent-soft px-3 py-1 text-[11px] font-medium text-accent">
+              <Globe className="h-3.5 w-3.5" />
+              Travel connectivity, priced in Naira
+            </span>
+            <h1 className="mt-5 text-[2.4rem] font-semibold leading-[1.04] tracking-[-0.045em] text-foreground sm:text-[3.25rem]">
+              Stay connected in every country.
+            </h1>
+            <p className="mx-auto mt-4 max-w-xl text-[15px] leading-7 text-muted-foreground">
+              Buy travel eSIMs and virtual numbers without a contract. Instant digital delivery,
+              service-specific SMS activations, and private rental lines in one account.
+            </p>
+            <div className="mt-7 flex flex-col justify-center gap-2.5 sm:flex-row">
+              <Button asChild size="lg">
+                <Link href="/register">
+                  Create an account <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link href="/login">Sign in</Link>
+              </Button>
             </div>
-
-            <form
-              action="/esims"
-              className="mt-5 flex items-center gap-2 rounded-full border border-border bg-surface p-1.5 pl-4 shadow-[0_2px_10px_rgba(0,0,0,0.35)] transition-colors focus-within:border-accent-line"
-            >
-              <Search className="h-[18px] w-[18px] shrink-0 text-subtle" />
-              <label className="min-w-0 flex-1">
-                <span className="sr-only">Search destination</span>
-                <input
-                  name="q"
-                  placeholder="Search a destination"
-                  className="w-full bg-transparent text-[15px] text-foreground outline-none placeholder:text-subtle"
-                />
-              </label>
-              <button
-                type="submit"
-                aria-label="Search"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-[#04120D] transition-colors hover:bg-accent-strong"
-              >
-                <ArrowRight className="h-[18px] w-[18px]" />
-              </button>
-            </form>
-
-            <Link
-              href="/esims"
-              className="mt-4 block rounded-[24px] border border-accent-line bg-[linear-gradient(135deg,#0F2A23_0%,#0C1A16_52%,#123128_100%)] p-5 shadow-[0_12px_34px_rgba(0,0,0,0.4)] transition-colors hover:border-accent-strong"
-            >
-              <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-white/10 text-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.10)]">
-                <Globe className="h-5 w-5" />
-              </span>
-              <p className="mt-4 text-[12px] font-medium text-[#7FA096]">Travel eSIMs from</p>
-              <p className="mt-0.5 text-[2.25rem] font-semibold leading-none tracking-[-0.045em] text-foreground">
-                {formatNgn(cheapest.fromMinor)}
-              </p>
-              <p className="mt-2 text-[12px] text-[#8FA89F]">
-                {cheapest.name} · {cheapest.count} plans · instant digital delivery
-              </p>
-            </Link>
+            <p className="mt-4 text-[12px] text-subtle">
+              Already browsing?{" "}
+              <Link href="/esims" className="font-medium text-accent hover:text-accent-strong">eSIM plans</Link>
+              {" · "}
+              <Link href="/numbers" className="font-medium text-accent hover:text-accent-strong">virtual numbers</Link>
+            </p>
           </div>
         </div>
       </section>
 
-      <section className="container-page py-7">
-        <div className="mx-auto w-full max-w-[560px]">
-          <DestinationsForYou countries={countries} products={esimProducts} />
-
+      <section className="container-page py-8 sm:py-10">
+        <div className="mx-auto grid max-w-3xl gap-3 sm:grid-cols-2">
           <Link
             href="/esims"
-            className="relative mt-7 block overflow-hidden rounded-[24px] border border-[#4A2A33] bg-[linear-gradient(120deg,#2A161C_0%,#3A1D26_55%,#241318_100%)] p-5"
+            className="card-surface group flex flex-col p-6 transition-all hover:border-accent-line"
           >
-            <span className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-[#F0A8B8] shadow-[inset_0_1px_0_rgba(255,255,255,0.10)]">
-              <Gift className="h-5 w-5" />
+            <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-accent-soft text-accent">
+              <Globe className="h-5 w-5" />
             </span>
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#E39AB0]">Gift cards — coming soon</p>
-            <h3 className="mt-2 max-w-[230px] text-[20px] font-semibold leading-[1.12] tracking-[-0.025em] text-[#F6E6EA]">
-              Give the gift of connectivity.
-            </h3>
-            <p className="mt-1.5 max-w-[240px] text-[12.5px] leading-5 text-[#C99AA6]">
-              Data for their next trip, delivered digitally.
+            <p className="mt-4 text-[16px] font-semibold text-foreground">Travel eSIMs</p>
+            <p className="mt-1.5 text-[13px] leading-6 text-muted-foreground">
+              Data plans for your destination, starting from {formatNgn(cheapest.fromMinor)}. No roaming
+              surprises.
             </p>
+            <span className="mt-4 inline-flex items-center gap-1 text-[12.5px] font-medium text-accent">
+              Browse plans <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </span>
           </Link>
-
-          <div className="mt-8">
-            <div className="flex items-center justify-between gap-4">
-              <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-foreground">Popular eSIMs</h2>
-              <Link href="/esims" className="inline-flex items-center gap-0.5 text-[13px] font-medium text-accent hover:text-accent-strong">
-                See all <ChevronRight className="h-4 w-4" />
-              </Link>
-            </div>
-            <div className="mt-3 space-y-2.5">
-              {popular.map((p) => (
-                <Link
-                  key={p.id}
-                  href={`/esims/${p.slug}`}
-                  className="group flex items-center gap-3.5 rounded-[18px] border border-border bg-surface p-3.5 transition-all hover:border-accent-line"
-                >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-muted text-xl" aria-hidden="true">
-                    {p.flag}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14px] font-semibold text-foreground">{p.name}</p>
-                    <p className="mt-0.5 text-[12px] text-muted-foreground">
-                      {p.dataGb}GB · {p.validityDays} days · {p.kind === "voice_sms_data" ? "Voice + SMS" : "Data only"}
-                    </p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <p className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">{formatNgn(p.priceUsdMinor)}</p>
-                    <p className="text-[11px] text-subtle">NGN</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
 
           <Link
             href="/numbers"
-            className="mt-3 flex items-center justify-between gap-3 rounded-[18px] border border-border bg-surface p-4 transition-colors hover:border-accent-line"
+            className="card-surface group flex flex-col p-6 transition-all hover:border-accent-line"
           >
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-soft text-accent">
-                <Phone className="h-[18px] w-[18px]" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[14px] font-semibold text-foreground">Virtual numbers</p>
-                <p className="mt-0.5 truncate text-[12px] text-muted-foreground">
-                  {numbers[0].name} · {formatNgn(numbers[0].priceUsdMinor)}
-                </p>
-              </div>
-            </div>
-            <ChevronRight className="h-4 w-4 shrink-0 text-subtle" />
+            <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-accent-soft text-accent">
+              <Phone className="h-5 w-5" />
+            </span>
+            <p className="mt-4 text-[16px] font-semibold text-foreground">Virtual numbers</p>
+            <p className="mt-1.5 text-[13px] leading-6 text-muted-foreground">
+              One-off SMS activations for WhatsApp, Telegram and more, or a private number with an inbox.
+            </p>
+            <span className="mt-4 inline-flex items-center gap-1 text-[12.5px] font-medium text-accent">
+              Explore numbers <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </span>
           </Link>
+        </div>
+      </section>
+
+      <section className="container-page pb-10">
+        <div className="mx-auto max-w-3xl">
+          <div className="flex items-end justify-between gap-4">
+            <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-foreground">Popular eSIMs</h2>
+            <Link href="/esims" className="inline-flex items-center gap-0.5 text-[13px] font-medium text-accent hover:text-accent-strong">
+              See all <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+            {popular.map((product) => (
+              <Link
+                key={product.id}
+                href={`/esims/${product.slug}`}
+                className="group flex items-center gap-3 rounded-[18px] border border-border bg-surface p-3.5 transition-all hover:border-accent-line sm:flex-col sm:items-start"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-muted text-xl" aria-hidden="true">
+                  {product.flag}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14px] font-semibold text-foreground">{product.name}</p>
+                  <p className="mt-0.5 text-[12px] text-muted-foreground">
+                    {product.dataGb}GB · {product.validityDays} days
+                  </p>
+                  <p className="mt-2 text-[15px] font-semibold text-foreground">{formatNgn(product.priceUsdMinor)}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="container-page pb-14">
+        <div className="mx-auto grid max-w-3xl gap-3 sm:grid-cols-3">
+          {[
+            { icon: Zap, title: "Instant delivery", body: "eSIM and number details appear in your account as soon as fulfilment completes." },
+            { icon: MessageSquare, title: "Private inbox", body: "Verification codes and rental messages are scoped to your account." },
+            { icon: ShieldCheck, title: "Clear status", body: "Orders, payments and provisioning are tracked as separate, visible steps." },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.title} className="rounded-[18px] border border-border bg-surface p-5">
+                <Icon className="h-5 w-5 text-accent" />
+                <p className="mt-3 text-[13.5px] font-semibold text-foreground">{item.title}</p>
+                <p className="mt-1.5 text-[12px] leading-5 text-muted-foreground">{item.body}</p>
+              </div>
+            );
+          })}
+        </div>
+        <div className="mx-auto mt-6 flex max-w-3xl items-center justify-center gap-2 text-[11.5px] text-subtle">
+          <Smartphone className="h-3.5 w-3.5" />
+          Works with eSIM-compatible phones. No physical SIM required.
         </div>
       </section>
     </div>

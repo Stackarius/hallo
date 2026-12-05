@@ -1,27 +1,34 @@
 ﻿"use client";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, Globe, Phone, Receipt, User } from "lucide-react";
+import { Globe, MessageSquare, Phone, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const mainItems = [
-  { href: "/", label: "Home", icon: House, match: (p: string) => p === "/" },
   { href: "/esims", label: "eSIMs", icon: Globe, match: (p: string) => p.startsWith("/esims") },
   { href: "/numbers", label: "Numbers", icon: Phone, match: (p: string) => p.startsWith("/numbers") },
-  { href: "/account/orders", label: "Orders", icon: Receipt, match: (p: string) => p.startsWith("/account/orders") },
+  {
+    href: "/account/numbers",
+    label: "Inbox",
+    icon: MessageSquare,
+    match: (p: string) => p.startsWith("/account/numbers"),
+  },
 ];
 
-const accountItem = {
+const walletItem = {
   href: "/account",
-  label: "Account",
-  icon: User,
-  match: (p: string) => p === "/account" || (p.startsWith("/account") && !p.startsWith("/account/orders")),
+  label: "Wallet",
+  icon: Wallet,
+  match: (p: string) => p.startsWith("/account") && !p.startsWith("/account/numbers"),
 };
 
-export function BottomNav() {
+export function BottomNav({ authed }: { authed: boolean }) {
   const pathname = usePathname();
-  const accountActive = accountItem.match(pathname);
-  const AccountIcon = accountItem.icon;
+  if (!authed) return null;
+
+  const walletActive = walletItem.match(pathname);
+  const WalletIcon = walletItem.icon;
 
   return (
     <nav
@@ -59,19 +66,19 @@ export function BottomNav() {
         </div>
 
         <Link
-          href={accountItem.href}
-          aria-label={accountItem.label}
+          href={walletItem.href}
+          aria-label={walletItem.label}
           className={cn(
             "pointer-events-auto relative flex h-[62px] w-[62px] shrink-0 items-center justify-center rounded-full border shadow-[0_12px_28px_rgba(62,211,163,0.28),0_2px_6px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.25)] backdrop-blur-xl transition-all duration-200 active:scale-[0.98]",
-            accountActive
+            walletActive
               ? "border-accent-strong bg-accent-strong text-[#04120D]"
               : "border-accent/60 bg-accent text-[#04120D] hover:bg-accent-strong",
           )}
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-full">
-            <AccountIcon className="h-[21px] w-[21px]" strokeWidth={accountActive ? 2.1 : 1.9} />
+            <WalletIcon className="h-[21px] w-[21px]" strokeWidth={walletActive ? 2.1 : 1.9} />
           </span>
-          <span className="sr-only">{accountItem.label}</span>
+          <span className="sr-only">{walletItem.label}</span>
         </Link>
       </div>
     </nav>
